@@ -26,9 +26,5 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        AnalyseViewModel vm = new ViewModelProvider(this).get(AnalyseViewModel.class);
-        vm.getAnalyse().observe(this, r -> Log.d("SpamGuard", r.etat + " -> "
-                + (r.donnees != null ? r.donnees.getLabel() + " " + r.donnees.getConfiance() + "%" : r.message)));
-        vm.analyser("WINNER!! Claim your free prize now, call 09061701461");
     }
 }
