@@ -62,8 +62,9 @@ public class AnalyseRepository {
 
             @Override
             public void onFailure(@NonNull Call<T> call, @NonNull Throwable t) {
+                android.util.Log.e("SPAMGUARD", "Échec réseau", t);
                 rappel.surResultat(Resultat.erreur(
-                        "Serveur injoignable. Vérifiez que l'API (uvicorn) est démarrée."));
+                        "Erreur: " + t.getClass().getSimpleName() + " - " + t.getMessage()));
             }
         });
     }

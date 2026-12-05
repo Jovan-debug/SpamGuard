@@ -97,8 +97,7 @@ public class MainActivity extends AppCompatActivity {
     private void afficherResultat(ReponseAnalyse r) {
         boolean spam = r.isSpam();
         int couleur = ContextCompat.getColor(this, spam ? R.color.danger : R.color.safe);
-        int fond = ContextCompat.getColor(this, spam ? R.color.danger_container :
-                R.color.safe_container);
+        int fond = ContextCompat.getColor(this, spam ? R.color.danger_container : R.color.safe_container);
 
         // Couleurs de la carte
         cardResultat.setCardBackgroundColor(fond);
@@ -106,8 +105,7 @@ public class MainActivity extends AppCompatActivity {
 
         // Icône
         ImageView ivVerdict = findViewById(R.id.ivVerdict);
-        ivVerdict.setImageResource(spam ? R.drawable.ic_dangerous :
-                R.drawable.ic_check_circle);
+        ivVerdict.setImageResource(spam ? R.drawable.ic_dangerous : R.drawable.ic_check_circle);
         ivVerdict.setBackgroundTintList(ColorStateList.valueOf(couleur));
         ImageViewCompat.setImageTintList(ivVerdict,
                 ColorStateList.valueOf(ContextCompat.getColor(this, R.color.on_primary)));
@@ -116,6 +114,7 @@ public class MainActivity extends AppCompatActivity {
         TextView tvVerdict = findViewById(R.id.tvVerdict);
         tvVerdict.setText(spam ? R.string.verdict_spam : R.string.verdict_fiable);
         tvVerdict.setTextColor(couleur);
+
         ((TextView) findViewById(R.id.tvConfiance))
                 .setText(getString(R.string.confiance_format, r.getConfiance()));
         ((TextView) findViewById(R.id.tvConseil))
@@ -127,7 +126,7 @@ public class MainActivity extends AppCompatActivity {
         barre.setProgressCompat(0, false);
         barre.setProgressCompat(r.getConfiance(), true);
 
-        // Apparition : fondu + glissement, puis défilement jusqu'à la carte
+        // Apparition: fondu + glissement, puis défilement jusqu'à la carte
         cardResultat.setVisibility(View.VISIBLE);
         cardResultat.setAlpha(0f);
         cardResultat.setTranslationY(48f);
