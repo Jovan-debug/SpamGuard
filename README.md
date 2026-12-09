@@ -2,18 +2,47 @@ Etudiant A:Kwembou Giovani IR
 Etudiant B:Ngoh Eva RC
 Résultats du modèle
 
-Dataset : **5 574 messages** (86.6 % `ham`, 13.4 % `spam`), découpé en **4 459** messages d'entraînement (80 %) et **1 115** messages de test (20 %).
+# SpamGuard
+Détection de SMS frauduleux : modèle scikit-learn + API FastAPI + app Android (TP Sup'Ptic,
+Licence 3).
+## 1. Entraîner le modèle
+python -m venv .venv && source .venv/bin/activate # Windows : .venv\Scripts\activate
+pip install -r requirements.txt
+python ml/train.py
+## 2. Lancer l'API
+cd api
+uvicorn main:app --reload --host 0.0.0.0 --port 8000
+# Documentation : http://localhost:8000/docs
+## 3. Lancer l'app
+Ouvrir android/ dans Android Studio, démarrer un émulateur, Run.
 
-Modèle  Exactitude (`accuracy`) Précision (`spam`)  Rappel (`spam`)  F1-score (`spam`)  Matrice de confusion (`[ham, spam]`) |
-|
-Naive Bayes** *(retenu)* | 0.9874 | 0.9927 | 0.9128 | 0.9510 | `[[965, 1], [13, 136]]` |
-Régression logistique** | 0.9830 | 0.9390 | 0.9330 | 0.9360 | `[[957, 9], [10, 139]]` |
+## Résultats obtenus (jeu de test)
+## Résultats obtenus (jeu de test)
+| Modèle | Exactitude | Précision spam | Rappel spam | F1 spam |
+| :--- | :---: | :---: | :---: | :---: |
+| Naive Bayes | 98.74% | 99.27% | 91.28% | 95.10% |
+| Régression logistique | 98.30% | 93.90% | 93.30% | 93.60% |
 
-Modèle retenu : `Naive Bayes` (meilleur F1-score sur la classe `spam` : **0.951**), avec seulement 1 faux positif (1 message normal classé spam sur 966) et 136 spams détectés sur 149
+## Captures
+| Analyse (arnaque) | Analyse (fiable) | Historique | Modèle |
+|---|---|---|---|
+| ![](captures/spam.png) | ![](captures/fiable.png) | ![](captures/historique.png) |
+![](captures/modele.png) |
+## Données
+Almeida, T. & Hidalgo, J. (2011). SMS Spam Collection [Dataset]. UCI Machine Learning
+Repository.
+https://doi.org/10.24432/C5CC84 - licence CC BY 4.0
 
-1. Un « modèle » qui répond toujours `ham` aurait quelle exactitude sur ce dataset ? Pourquoi l'exactitude seule est-elle donc trompeuse ?
-- Il obtiendrait une exactitude de **86.6 %** (`966 / 1115` sur le jeu de test), car le dataset est fortement déséquilibré (86.6 % de `ham` contre seulement 13.4 % de `spam`).
 
-2. Pour un filtre anti-arnaque, quelle erreur est la plus grave : un faux positif ou un faux négatif ? Quelle métrique faut-il surveiller en priorité ?
-- Un faux négatif (FN)  est l'erreur la plus grave sur le plan sécurité, car l'utilisateur risque de cliquer sur un lien frauduleux ou de divulguer ses informations sensibles.
-- Il faut donc surveiller en priorité le **rappel (`recall`)** sur la classe `spam` , tout en contrôlant le **F1-score** afin de garder une bonne précision et ne pas bloquer des SMS légitimes importants (faux positifs).
+## Question de cours
+1. Un « modèle » qui répond toujours ham aurait quelle exactitude sur ce dataset ? Pourquoi
+l'exactitude seule est-elle donc trompeuse ?
+ un modele qui repond toujours ham aurait une exactitude d'environd 86.6% parce qu'il y a a peu pres 966 message ham sur 1115 message de message ham dans le data set 
+ l'exactitude seul serait trompeuse parceque sur un dataset déséquilibré un modèle totalement inutile qui ne détecte aucune arnaque obtient quand même près de 87 % de réussite. Il faut donc évaluer la précision, le rappel et le F1-score spécifiquement sur la classe minoritaire spam.
+ 2. Pour un filtre anti-arnaque, quelle erreur est la plus grave : un faux positif ou un faux
+négatif ? Quelle métrique faut-il surveiller en priorité?
+un Faux negatif est une arnaque scam classer ham ce qui est plus dangereux car l'utilisateur risque de cliquer sur un lien frauduleux ou de divulguer ses informations sensibles
+
+## Auteurs
+- Prénom NOM KWEMBOU GIOVANI IR
+- Prénom NOM NGO EVA ANNE RC
