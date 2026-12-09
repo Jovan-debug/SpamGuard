@@ -1,10 +1,12 @@
 package com.supptic.spamguard.data;
 
+import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import com.google.gson.JsonParser;
 import com.supptic.spamguard.model.Analyse;
+import com.supptic.spamguard.model.EtatServeur;
 import com.supptic.spamguard.model.InfosModele;
 import com.supptic.spamguard.model.ReponseAnalyse;
 import com.supptic.spamguard.model.RequeteAnalyse;
@@ -17,12 +19,15 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 public class AnalyseRepository {
+    private static final String TAG = "SPAMGUARD";
     private static AnalyseRepository instance;
     private final ApiService api = RetrofitClient.getApi();
     private final MutableLiveData<List<Analyse>> historique = new MutableLiveData<>(new ArrayList<>());
 
     public static synchronized AnalyseRepository getInstance() {
-        if (instance == null) instance = new AnalyseRepository();
+        if (instance == null) {
+            instance = new AnalyseRepository();
+        }
         return instance;
     }
 
@@ -45,6 +50,10 @@ public class AnalyseRepository {
         executer(api.infosModele(), rappel);
     }
 
+    public void verifierServeur(Rappel<EtatServeur> rappel) {
+        executer(api.verifierSante(), rappel);
+    }
+
     public void viderHistorique() {
         historique.setValue(new ArrayList<>());
     }
@@ -62,9 +71,9 @@ public class AnalyseRepository {
 
             @Override
             public void onFailure(@NonNull Call<T> call, @NonNull Throwable t) {
-                android.util.Log.e("SPAMGUARD", "Échec réseau", t);
-                rappel.surResultat(Resultat.erreur(
-                        "Erreur: " + t.getClass().getSimpleName() + " - " + t.getMessage()));
+                String detail = t.getClass().getSimpleName() + " : " + t.getMessage();
+                Log.e(TAG, "Échec réseau : " + detail, t);
+                rappel.surResultat(Resultat.erreur(detail));
             }
         });
     }

@@ -2,6 +2,7 @@ package com.supptic.spamguard.ui;
 
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
@@ -14,18 +15,17 @@ import androidx.core.content.ContextCompat;
 import androidx.core.widget.ImageViewCompat;
 import androidx.core.widget.NestedScrollView;
 import androidx.lifecycle.ViewModelProvider;
-import android.content.Intent;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
 import com.supptic.spamguard.R;
 import com.supptic.spamguard.model.ReponseAnalyse;
 import com.supptic.spamguard.viewmodel.AnalyseViewModel;
-import android.content.Intent;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -58,6 +58,7 @@ public class MainActivity extends AppCompatActivity {
             }
             return false;
         });
+
         // Bouton Coller
         findViewById(R.id.btnColler).setOnClickListener(v -> collerDepuisPressePapiers());
 
@@ -91,7 +92,44 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        // Pastille d'état du serveur
+        Chip chipServeur = findViewById(R.id.chipServeur);
+        chipServeur.setOnClickListener(v -> viewModel.verifierServeur());
+
+        viewModel.getEtatServeur().observe(this, resultat -> {
+            if (resultat == null) return;
+            switch (resultat.etat) {
+                case CHARGEMENT:
+                    chipServeur.setText("Vérification...");
+                    chipServeur.setChipBackgroundColor(ColorStateList.valueOf(
+                            ContextCompat.getColor(this, R.color.on_primary_20)));
+                    break;
+                case SUCCES:
+                    if (resultat.donnees != null && "ok".equals(resultat.donnees.getStatut())) {
+                        chipServeur.setText("Serveur en ligne");
+                        chipServeur.setChipBackgroundColor(ColorStateList.valueOf(
+                                ContextCompat.getColor(this, R.color.safe)));
+                    } else {
+                        chipServeur.setText("Serveur hors ligne");
+                        chipServeur.setChipBackgroundColor(ColorStateList.valueOf(
+                                ContextCompat.getColor(this, R.color.danger)));
+                    }
+                    break;
+                case ERREUR:
+                    chipServeur.setText("Serveur hors ligne");
+                    chipServeur.setChipBackgroundColor(ColorStateList.valueOf(
+                            ContextCompat.getColor(this, R.color.danger)));
+                    break;
+            }
+        });
+
         btnAnalyser.setOnClickListener(v -> lancerAnalyse());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        viewModel.verifierServeur();
     }
 
     private void lancerAnalyse() {
@@ -164,5 +202,4 @@ public class MainActivity extends AppCompatActivity {
             imm.hideSoftInputFromWindow(getCurrentFocus().getWindowToken(), 0);
         }
     }
-
 }
